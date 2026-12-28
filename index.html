@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catálogo AION 2</title>
+<meta name="claude:search" content="Catálogo visual en español de recursos de AION 2: pets, monturas, armas y clases, con miniatura, nombre y código. Permite cambiar de sección, buscar y filtrar por tipo.">
+<style>
+body{font:14px system-ui,sans-serif;background:#14161c;color:#e8e8ee;margin:0;padding:20px}
+nav button{margin:0 6px 8px 0}button,input,select{background:#20232c;color:inherit;border:1px solid #3a3f4d;border-radius:6px;padding:7px 12px;font:inherit}
+button{cursor:pointer}button[aria-pressed=true]{background:#3b5688}input,select{margin:4px 8px 4px 0}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;margin-top:14px}
+.k{background:#1d2028;border:1px solid #2c303b;border-radius:10px;padding:10px;min-width:0;overflow-wrap:anywhere}
+.i{aspect-ratio:1;border-radius:6px;background:#0d0e12;background-size:1000% 1000%;display:flex;align-items:center;justify-content:center;color:#667}
+h3{font-size:14px;margin:8px 0 2px}.m{color:#9aa0ae;font-size:12px}
+</style></head><body>
+<h1>Catálogo AION 2</h1><nav id="t"></nav>
+<input id="q" placeholder="Buscar nombre o código"><select id="g"></select><span id="n" class="m"></span>
+<div class="g" id="l">Cargando…</div>
+<script>
+const $=id=>document.getElementById(id), el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+let D=[],s=0;
+function draw(){
+  const q=$('q').value.toLowerCase(), g=$('g').value;
+  const rows=D[s].r.filter(r=>(!g||r[2]===g)&&(r[0]+' '+r[1]).toLowerCase().includes(q));
+  $('n').textContent=rows.length+' de '+D[s].r.length;
+  $('l').replaceChildren(...rows.map(([name,code,type,i,files])=>{
+    const k=el('div','k'), p=el('div','i',i<0?'sin imagen':'');
+    if(i>=0){const j=i%100;p.dataset.bg='hoja'+Math.floor(i/100)+'.jpg';p.style.backgroundPosition=(j%10)*100/9+'% '+Math.floor(j/10)*100/9+'%';seen.observe(p)}
+    k.append(p,el('h3','',name),el('div','m',code+' · '+type),el('div','m',Object.entries(files).map(([a,b])=>a+': '+b).join(', ')));
+    return k}));
+}
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.style.backgroundImage='url('+e.target.dataset.bg+')';seen.unobserve(e.target)}}),{rootMargin:'600px'});
+function tab(n){
+  s=n;[...$('t').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===n));
+  $('g').replaceChildren(new Option('Todos los tipos',''),...[...new Set(D[n].r.map(r=>r[2]))].sort().map(x=>new Option(x,x)));
+  draw();
+}
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;
+  $('t').append(...d.map((x,i)=>{const b=el('button','',x.t+' ('+x.r.length+')');b.onclick=()=>tab(i);return b}));
+  $('q').oninput=draw;$('g').onchange=draw;tab(0)}).catch(()=>{$('l').textContent='No se pudo cargar el catálogo.'});
+</script></body></html>
